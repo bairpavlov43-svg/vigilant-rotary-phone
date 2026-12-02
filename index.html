@@ -2,114 +2,294 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>G.S.M TERMINAL</title>
     <style>
-        * { box-sizing: border-box; font-family: monospace; }
-        body { margin: 0; background: #050505; color: #00ff41; padding: 20px; }
-        #white-flash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; opacity: 0; pointer-events: none; transition: 0.5s; z-index: 99; }
-        .line { font-size: 18px; margin-bottom: 10px; }
-        .red { color: #ff2a2a; font-weight: bold; }
-        #input-box { display: none; margin-top: 15px; align-items: center; }
-        input { background: transparent; border: none; border-bottom: 2px solid #00ff41; color: #00ff41; font-size: 18px; width: 170px; outline: none; padding: 4px; }
-        button { background: transparent; border: 1px solid #00ff41; color: #00ff41; padding: 6px 12px; margin-left: 10px; font-size: 14px; }
-        #main-menu { display: none; max-width: 600px; margin: 0 auto; }
-        .panel { border: 1px solid #00ff41; padding: 15px; margin-bottom: 15px; background: #0a0a0a; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .grid button { margin: 0; text-align: left; padding: 10px; }
-        #log { background: #000; border: 1px solid #333; padding: 10px; height: 150px; overflow-y: auto; font-size: 13px; }
+        * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+        body {
+            margin: 0;
+            background-color: #050505;
+            color: #00ff41;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Эффект старого монитора */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        /* Белая вспышка перехода */
+        #white-flash {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        /* 1. ЭКРАН ВХОДА (ТЕРМИНАЛ) */
+        #terminal-screen {
+            padding: 25px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            font-size: 18px;
+            line-height: 1.5;
+            text-shadow: 0 0 5px #00ff41;
+        }
+
+        .line { margin-bottom: 8px; white-space: pre-wrap; }
+        .red-text { color: #ff2a2a; text-shadow: 0 0 8px #ff2a2a; font-weight: bold; }
+
+        /* Поле ввода пароля в виде линии терминала */
+        #input-area {
+            display: none;
+            align-items: center;
+            margin-top: 5px;
+        }
+        #pass-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #00ff41;
+            color: #00ff41;
+            font-size: 18px;
+            width: 180px;
+            outline: none;
+            padding: 2px 5px;
+            text-shadow: 0 0 5px #00ff41;
+            letter-spacing: 2px;
+        }
+        .enter-btn {
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 4px 10px;
+            margin-left: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .enter-btn:active { background: #00ff41; color: #000; }
+
+        /* 2. ГЛАВНОЕ МЕНЮ (ПРОГРАММА) */
+        #main-menu {
+            display: none;
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header-bar {
+            border: 1px solid #00ff41;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: rgba(0, 255, 65, 0.05);
+        }
+        .status-dot { color: #ff2a2a; animation: blink 1s infinite; }
+
+        .panel {
+            border: 1px solid #00ff41;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #0a0a0a;
+        }
+        .panel-title {
+            color: #ff2a2a;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 5px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .search-box input {
+            flex: 1;
+            background: #000;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+        .search-box button {
+            background: #ff2a2a;
+            color: #000;
+            border: none;
+            padding: 0 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .mod-btn {
+            background: #0f0f0f;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 12px 8px;
+            text-align: left;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .mod-btn:active { background: #00ff41; color: #000; }
+
+        #console-log {
+            background: #000;
+            border: 1px solid #333;
+            padding: 10px;
+            height: 160px;
+            overflow-y: auto;
+            font-size: 13px;
+            color: #00ff41;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
     </style>
 </head>
 <body>
+
+    <div class="scanlines"></div>
     <div id="white-flash"></div>
 
-    <div id="terminal">
-        <div id="boot"></div>
-        <div id="input-box">
-            <span>&gt;&nbsp;</span>
-            <input type="text" id="pass" placeholder="_______">
-            <button onclick="check()">[ENTER]</button>
+    <!-- 1. ЭКРАН ВХОДА -->
+    <div id="terminal-screen" onclick="focusInput()">
+        <div id="boot-text"></div>
+        <div id="input-area">
+            <span id="prompt-symbol">&gt;&nbsp;</span>
+            <input type="text" id="pass-input" placeholder="_______" autocomplete="off" autocapitalize="characters">
+            <button class="enter-btn" onclick="verifyPassword()">[ENTER]</button>
         </div>
     </div>
 
+    <!-- 2. ГЛАВНОЕ МЕНЮ -->
     <div id="main-menu">
-        <div class="panel" style="display:flex; justify-content:space-between;">
-            <b>G.S.M SYSTEM v2.4</b>
-            <span class="red">● ONLINE</span>
+        <div class="header-bar">
+            <span><strong>G.S.M SYSTEM v2.4</strong></span>
+            <span><span class="status-dot">●</span> ONLINE</span>
         </div>
+
         <div class="panel">
-            <div class="red" style="margin-bottom:8px;">[ TARGET SCANNER ]</div>
-            <input type="text" id="target" placeholder="ID / NICK / IP..." style="border:1px solid #00ff41; width:65%;">
-            <button onclick="scan()" style="background:#ff2a2a; color:#000; border:none; font-weight:bold;">SCAN</button>
+            <div class="panel-title">[ TARGET SCANNER ]</div>
+            <div class="search-box">
+                <input type="text" id="target-input" placeholder="ID / NICKNAME / IP...">
+                <button onclick="runScan()">SCAN</button>
+            </div>
+            <div style="font-size: 12px; color: #888;">Введите идентификатор цели для запуска симуляции поиска</div>
         </div>
+
         <div class="panel">
-            <div class="red" style="margin-bottom:8px;">[ MODULES ]</div>
-            <div class="grid">
-                <button onclick="mod('BASE LOOKUP')">01. BASE LOOKUP</button>
-                <button onclick="mod('GEO LOCATOR')">02. GEO LOCATOR</button>
-                <button onclick="mod('NET LOGS')">03. NETWORK LOGS</button>
-                <button onclick="mod('SOCIAL GRAPH')">04. SOCIAL GRAPH</button>
-                <button onclick="mod('G.S.M ARCHIVE')">05. G.S.M ARCHIVE</button>
-                <button onclick="location.reload()" style="border-color:#ff2a2a; color:#ff2a2a;">06. EXIT</button>
+            <div class="panel-title">[ MODULES ]</div>
+            <div class="modules-grid">
+                <button class="mod-btn" onclick="selectModule('DB_SEARCH')">01. BASE LOOKUP</button>
+                <button class="mod-btn" onclick="selectModule('GEO_TRACE')">02. GEO LOCATOR</button>
+                <button class="mod-btn" onclick="selectModule('NET_LOGS')">03. NETWORK LOGS</button>
+                <button class="mod-btn" onclick="selectModule('SOCIAL_ID')">04. SOCIAL GRAPH</button>
+                <button class="mod-btn" onclick="selectModule('ARCHIVE')">05. G.S.M ARCHIVE</button>
+                <button class="mod-btn" style="border-color: #ff2a2a; color: #ff2a2a;" onclick="location.reload()">06. EXIT SYSTEM</button>
             </div>
         </div>
+
         <div class="panel">
-            <div class="red" style="margin-bottom:8px;">[ OUTPUT ]</div>
-            <div id="log">&gt; Система G.S.M готова...</div>
+            <div class="panel-title">[ TERMINAL OUTPUT ]</div>
+            <div id="console-log">&gt; Система G.S.M готова к работе...<br>&gt; Ожидание команды.</div>
         </div>
     </div>
 
     <script>
-        var lines = ["LOADING KERNEL...", "CONNECTING TO G.S.M [OK]", "Welcome To G.S.M", "Enter password"];
-        var i = 0;
-        function runBoot() {
-            if (i < lines.length) {
-                var d = document.createElement("div");
-                d.className = lines[i] === "Welcome To G.S.M" ? "line red" : "line";
-                d.innerText = lines[i];
-                document.getElementById("boot").appendChild(d);
-                i++;
-                setTimeout(runBoot, 400);
+        const bootLines = [
+            "LOADING KERNEL...",
+            "CONNECTING TO G.S.M SERVER [OK]",
+            "DECRYPTING SECURITY LAYER...",
+            "--------------------------------",
+            "Welcome To G.S.M",
+            "Enter password"
+        ];
+
+        const bootContainer = document.getElementById('boot-text');
+        const inputArea = document.getElementById('input-area');
+        const passInput = document.getElementById('pass-input');
+        let lineIdx = 0;
+
+        // Анимация загрузки текста при открытии
+        function typeBoot() {
+            if (lineIdx < bootLines.length) {
+                const div = document.createElement('div');
+                div.className = 'line';
+                if (bootLines[lineIdx] === "Welcome To G.S.M") {
+                    div.style.color = "#ff2a2a";
+                    div.style.textShadow = "0 0 8px #ff2a2a";
+                    div.style.fontWeight = "bold";
+                }
+                div.textContent = bootLines[lineIdx];
+                bootContainer.appendChild(div);
+                lineIdx++;
+                setTimeout(typeBoot, 450);
             } else {
-                document.getElementById("input-box").style.display = "flex";
+                inputArea.style.display = 'flex';
+                passInput.focus();
             }
         }
-        runBoot();
 
-        function check() {
-            var p = document.getElementById("pass");
-            if (p.value.trim().toUpperCase() === "SAYAN") {
-                var f = document.getElementById("white-flash");
-                f.style.opacity = "1";
-                setTimeout(function() {
-                    document.getElementById("terminal").style.display = "none";
-                    document.getElementById("main-menu").style.display = "block";
-                    f.style.opacity = "0";
-                }, 500);
+        window.onload = typeBoot;
+
+        function focusInput() {
+            if (inputArea.style.display === 'flex' && !passInput.disabled) {
+                passInput.focus();
+            }
+        }
+
+        // Проверка по нажатию Enter на клавиатуре телефона
+        passInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') verifyPassword();
+        });
+
+        function verifyPassword() {
+            const val = passInput.value.trim();
+            if (val === "SAYAN") {
+                // Белый переход на главное меню
+                const flash = document.getElementById('white-flash');
+                flash.style.opacity = '1';
+                setTimeout(() => {
+                    document.getElementById('terminal-screen').style.display = 'none';
+                    document.getElementById('main-menu').style.display = 'block';
+                    flash.style.opacity = '0';
+                }, 650);
             } else {
-                p.value = "wrong password";
-                p.className = "red";
-                p.style.borderBottomColor = "#ff2a2a";
-                setTimeout(function() {
-                    p.value = "";
-                    p.className = "";
-                    p.style.borderBottomColor = "#00ff41";
+                // Ошибка красным цветом в той же строке
+                passInput.disabled = true;
+                passInput.value = "wrong password";
+                passInput.classList.add('red-text');
+                passInput.style.borderBottomColor = "#ff2a2a";
+
+                setTimeout(() => {
+                    passInput.value = "";
+                    passInput.classList.remove('red-text');
+                    passInput.style.borderBottomColor = "#00ff41";
+                    passInput.disabled = false;
+                    passInput.focus();
                 }, 1200);
             }
         }
 
-        function mod(name) {
-            var l = document.getElementById("log");
-            l.innerHTML += "<div>&gt; Запуск модуля " + name + "...</div>";
-        }
+        // Логика работы второго экрана (Главное меню)
+        const logBox = document.getElementById('console-log');
 
-        function scan() {
-            var t = document.getElementById("target").value;
-            var l = document.getElementById("log");
-            if (!t) { l.innerHTML += "<div class='red'>&gt; Введите цель!</div>"; return; }
-            l.innerHTML += "<div class='red'>&gt; Поиск: " + t + "...</div>";
-            setTimeout(function() { l.innerHTML += "<div>&gt; Завершено. Записей: 0.</div>"; }, 1000);
-        }
-    </script>
-</body>
-</html>
+        function addLog(text, isRed = false) {
